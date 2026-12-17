@@ -135,6 +135,13 @@ function drawCard(cv, url, name, photo, logo){
     if (qr.isDark(r, k)) c.fillRect(ox + k * cell, oy + r * cell, cell, cell);
 }
 
+function copyImage(cv, btn){
+  const old = btn.textContent, say = t => { btn.textContent = t; setTimeout(() => { btn.textContent = old; }, 2500); };
+  if (!navigator.clipboard || !window.ClipboardItem) return say('Trình duyệt chưa hỗ trợ');
+  const blobP = new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('no blob')), 'image/png'));
+  navigator.clipboard.write([new ClipboardItem({'image/png': blobP})]).then(() => say('Đã sao chép ảnh'), () => say('Không sao chép được'));
+}
+
 function download(cv, name, btn){
   cv.toBlob(blob => {
     if (!blob) { btn.textContent = 'Hãy nhấn giữ ảnh để lưu'; return; }
@@ -157,8 +164,9 @@ function render(){
     const a = el('a', url); a.href = url; a.target = '_blank'; a.className = 'url';
     const cv = document.createElement('canvas');
     const bd = el('button', 'Tải thiệp (PNG)'); bd.type = 'button'; bd.className = 'pri'; bd.onclick = () => download(cv, name, bd);
+    const bi = el('button', 'Sao chép ảnh'); bi.type = 'button'; bi.className = 'sec'; bi.onclick = () => copyImage(cv, bi);
     const bc = el('button', 'Sao chép link'); bc.type = 'button'; bc.className = 'sec'; bc.onclick = () => copy(url, bc);
-    const btns = el('div'); btns.className = 'btns'; btns.append(bd, bc);
+    const btns = el('div'); btns.className = 'btns'; btns.append(bd, bi, bc);
     const hint = el('p', 'Nếu nút tải không hoạt động, nhấn giữ vào ảnh thiệp để lưu.'); hint.className = 'hint';
     row.append(h, a, cv, btns, hint); list.append(row);
     assets.then(([p, l]) => drawCard(cv, url, name, p, l));
